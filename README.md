@@ -81,7 +81,7 @@ described in this README.
 
 Then, before you ship:
 
-- **Fill in `CLAUDE.md`** — replace the `PROJECT CONTEXT` stub with what your app actually is. Coding
+- **Fill in `AGENTS.md`** — replace the `PROJECT CONTEXT` stub with what your app actually is. Coding
   agents read it first.
 - **Enable branch protection** on `main`, requiring the CI status checks to pass.
 
@@ -397,8 +397,7 @@ Route groups: `(marketing)` public · `(auth)` for signed-out flows (redirect aw
 ## For coding agents
 
 This template is built to be worked in by coding agents. Start with
-[`CLAUDE.md`](./CLAUDE.md) — the single source of truth for stack conventions (`AGENTS.md` just
-points there). The `.claude/` directory adds:
+[`AGENTS.md`](./AGENTS.md) — the single source of truth for stack conventions. The `.claude/` directory adds:
 
 - **Commands** — `/new-model` (scaffold a Prisma model end-to-end: schema → migration → admin card
   → e2e), `/new-route` (route in the right group with its guard + e2e), `/ship` (self-verify loop →

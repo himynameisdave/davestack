@@ -53,6 +53,12 @@ jobs:
           restore-keys: bun-${{ runner.os }}-
       - run: bun install --frozen-lockfile
       - run: bun run check
+      # Guards scripts/check.ts: svelte-check exits 0 when its TS 7 alias is missing, so
+      # without the wrapper a broken setup would pass while checking nothing.
+      - name: Fail-closed test (check must fail without the TS 7 alias)
+        run: |
+          mv node_modules/@typescript/native "$RUNNER_TEMP/tsn"
+          ! bun run check
 
   test:
     runs-on: ubuntu-latest

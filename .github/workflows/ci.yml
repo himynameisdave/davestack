@@ -79,10 +79,8 @@ jobs:
     # --with-deps`. Keep the tag on the lockfile's Playwright version (enforced by a step below).
     container:
       image: &playwright-image mcr.microsoft.com/playwright:v1.65.1-noble
-      # --ipc=host: Playwright's Docker docs recommend it for Chromium, which can otherwise exhaust
-      # /dev/shm. --init: the runner keeps the container alive with `tail -f /dev/null`, which as
-      # PID 1 ignores SIGTERM, so "Stop containers" would wait out Docker's 10s kill timeout.
-      options: --ipc=host --init
+      # Playwright's Docker docs recommend this for Chromium, which can otherwise exhaust /dev/shm.
+      options: --ipc=host
     services:
       postgres:
         image: postgres:17

@@ -10,7 +10,9 @@
  * In CI (`CI` set): run Playwright directly. The workflow's `postgres` service container is
  * already fresh per job, so there's nothing to spin up.
  *
- * Extra args are passed through (e.g. `bun scripts/test-e2e.ts --ui`, `-g passkey`).
+ * Extra args are passed through (e.g. `bun scripts/test-e2e.ts --ui`, `-g passkey`). Without a
+ * `--project` arg it runs only the `chromium` project, so the `screenshots` project (PR review
+ * captures, see playwright.config.ts) runs only when asked for: `bun run screenshots`.
  */
 
 import { join } from 'node:path';
@@ -24,7 +26,12 @@ const DB_NAME = 'davestack_test';
 const LABEL = 'davestack.e2e';
 const READY_TIMEOUT_MS = 60_000;
 
-const playwrightArgs = process.argv.slice(2);
+const DEFAULT_PROJECT = 'chromium';
+
+const cliArgs = process.argv.slice(2);
+const playwrightArgs = cliArgs.some((arg) => arg === '--project' || arg.startsWith('--project='))
+  ? cliArgs
+  : [`--project=${DEFAULT_PROJECT}`, ...cliArgs];
 
 // Spawn the bin directly (not via bunx) so a forwarded signal lands on Playwright itself.
 const PLAYWRIGHT_BIN = join('node_modules', '.bin', 'playwright');
@@ -163,8 +170,7 @@ while (
   if (Date.now() > deadline) {
     fail(`Postgres was not ready after ${READY_TIMEOUT_MS / 1000}s.`);
   }
-  // Polling is inherently sequential.
-  // oxlint-disable-next-line eslint/no-await-in-loop
+  // oxlint-disable-next-line eslint/no-await-in-loop -- polling is inherently sequential
   await Bun.sleep(250);
 }
 

@@ -2,6 +2,13 @@
 
 <!-- Briefly describe the change and the motivation. -->
 
+## Screenshots
+
+<!--
+UI changes only: paste the table from `bun run screenshots && bun run screenshots:pr <paths>` for
+the pages this PR touches (desktop + mobile, light + dark). Delete this section otherwise.
+-->
+
 ## Checklist
 
 - [ ] **e2e**: an e2e spec was added or updated to cover this change (`tests/e2e`).

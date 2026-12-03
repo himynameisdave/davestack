@@ -16,6 +16,7 @@ if (!process.env.CI && process.env.E2E_EPHEMERAL_DB !== '1') {
 }
 
 const PORT = 4173;
+const SCREENSHOTS_SPEC = 'screenshots.spec.ts';
 const BASE_URL = process.env.BETTER_AUTH_URL ?? `http://localhost:${PORT}`;
 
 export default defineConfig({
@@ -29,12 +30,21 @@ export default defineConfig({
   use: {
     baseURL: BASE_URL,
     trace: 'on-first-retry',
+    // The report CI uploads on failure then shows what the page looked like when it broke.
+    screenshot: 'only-on-failure',
   },
   projects: [
     {
       // The passkey specs use Chromium's CDP virtual authenticator.
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
+      testIgnore: SCREENSHOTS_SPEC,
+    },
+    {
+      // Captures every feature-map page for PR review. Not a test of behavior, so
+      // scripts/test-e2e.ts leaves it out unless asked: `bun run screenshots`.
+      name: 'screenshots',
+      testMatch: SCREENSHOTS_SPEC,
     },
   ],
   webServer: {

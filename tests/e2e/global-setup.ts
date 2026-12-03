@@ -4,17 +4,12 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { hashPassword } from 'better-auth/crypto';
 import dotenv from 'dotenv';
 
+import { SEED_PASSWORD, SEED_USERS } from './seed-users';
+
 // The test DB is always fresh (a throwaway container locally, the service container in CI),
 // so a plain `db push` is enough. Never add `--force-reset`: Prisma blocks it for AI agents.
 
 dotenv.config({ path: '.env.test' });
-
-const SEED_PASSWORD = 'password123';
-
-const SEED_USERS = [
-  { id: 'e2e-seed-admin', email: 'admin@example.test', name: 'Seed Admin', isAdmin: true },
-  { id: 'e2e-seed-user', email: 'user@example.test', name: 'Seed User', isAdmin: false },
-] as const;
 
 export default async function globalSetup(): Promise<void> {
   const databaseUrl = process.env.DATABASE_URL;

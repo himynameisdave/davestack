@@ -1,3 +1,4 @@
+import { array, assert, constantFrom, oneof, property, string } from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { escapeHtml } from './escape';
@@ -65,5 +66,41 @@ describe('action templates', () => {
       expect(message.html).not.toContain('token=abc123&next');
       expect(message.text).toContain(url);
     });
+  });
+});
+
+function unescapeHtml(html: string) {
+  return html
+    .replaceAll('&lt;', '<')
+    .replaceAll('&gt;', '>')
+    .replaceAll('&quot;', '"')
+    .replaceAll('&#39;', "'")
+    .replaceAll('&amp;', '&');
+}
+
+describe('escapeHtml properties', () => {
+  // Lean on entity-looking input so double-encoding bugs show up, not just random text.
+  const piece = constantFrom('&', '<', '>', '"', "'", '&amp;', '&lt;', '&#39;', ';', '#', 'a');
+  const text = oneof(
+    string({ unit: 'binary' }),
+    array(piece).map((parts) => parts.join('')),
+  );
+
+  it('leaves no raw markup characters and only well-formed entities', () => {
+    assert(
+      property(text, (value) => {
+        const escaped = escapeHtml(value);
+        expect(escaped).not.toMatch(/[<>"']/u);
+        expect(escaped.replaceAll(/&(?:amp|lt|gt|quot|#39);/gu, '')).not.toContain('&');
+      }),
+    );
+  });
+
+  it('round-trips through unescaping, so nothing is double-encoded', () => {
+    assert(
+      property(text, (value) => {
+        expect(unescapeHtml(escapeHtml(value))).toBe(value);
+      }),
+    );
   });
 });

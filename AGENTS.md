@@ -192,6 +192,10 @@ skips Docker and uses the job's fresh `postgres` service container.
   pattern.
 - Plain logic (schemas, server utils, email templates) stays a `*.test.ts` in the `server` project —
   no DOM, no rendering, faster.
+- **Anything that handles untrusted input gets a property test** with `fast-check` (escaping,
+  redirect targets, schemas, form parsing), next to the example tests. Assert a rule that holds for
+  every input, not a specific output. Random strings rarely hit the dangerous shapes, so also generate
+  from the characters that matter (`<`, `&`, `/`, `\t`, `..`). See `src/lib/safe-next.test.ts`.
 
 ### e2e is required
 

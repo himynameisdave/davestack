@@ -265,6 +265,20 @@ bun run lint && bun run check && bun run test && bun run test:e2e
   (`WebAuthn.addVirtualAuthenticator`), a Chrome DevTools Protocol feature — hence Chromium-only.
   No real device or credentials are needed; the specs register and authenticate a passkey headlessly.
 
+### PR screenshots
+
+```bash
+bun run screenshots                    # every feature-map page: desktop + mobile, light + dark
+bun run screenshots:pr /account /home  # upload those pages, print a ## Screenshots table
+```
+
+`screenshots` is a separate Playwright project that `test:e2e` leaves out. It writes PNGs to the
+gitignored `screenshots/` folder (`<page>--<desktop|mobile>--<light|dark>.png`). For UI changes,
+`/ship` has the agent look at its own screenshots first, then put a table of them in the PR body.
+`screenshots:pr` pushes the images to an orphan `pr-screenshots` branch, not the PR branch, and
+links them at that commit. `main` stays free of PNGs, template copies don't inherit them, and the
+links keep working after the PR branch is deleted.
+
 Any change that touches auth or adds/changes a route ships with a Playwright spec. See the
 `davestack-e2e` skill under `.claude/skills/` for the house style.
 
@@ -374,25 +388,27 @@ Route groups: `(marketing)` public · `(auth)` for signed-out flows (redirect aw
 
 ## Scripts
 
-| Script                 | What it does                                     |
-| ---------------------- | ------------------------------------------------ |
-| `bun run setup`        | Interactive first-run setup (rebrand + env + db) |
-| `bun run dev`          | Dev server                                       |
-| `bun run build`        | Production build (adapter-node)                  |
-| `bun run preview`      | Preview the production build                     |
-| `bun run check`        | Type-check (svelte-check on tsgo / TS 7)         |
-| `bun run lint`         | oxlint (zero warnings tolerated)                 |
-| `bun run lint:fix`     | oxlint with autofix                              |
-| `bun run format`       | Format with `bun fmt` (reads `oxfmt.config.ts`)  |
-| `bun run format:check` | Verify formatting                                |
-| `bun run test`         | Unit tests (Vitest)                              |
-| `bun run test:e2e`     | End-to-end tests (Playwright)                    |
-| `bun run test:e2e:ui`  | Playwright UI mode                               |
-| `bun run db:push`      | Push schema to the database                      |
-| `bun run db:migrate`   | Create + apply a migration                       |
-| `bun run db:studio`    | Open Prisma Studio                               |
-| `bun run db:seed`      | Seed the database                                |
-| `bun run db:reset`     | Reset the database (destructive)                 |
+| Script                   | What it does                                     |
+| ------------------------ | ------------------------------------------------ |
+| `bun run setup`          | Interactive first-run setup (rebrand + env + db) |
+| `bun run dev`            | Dev server                                       |
+| `bun run build`          | Production build (adapter-node)                  |
+| `bun run preview`        | Preview the production build                     |
+| `bun run check`          | Type-check (svelte-check on tsgo / TS 7)         |
+| `bun run lint`           | oxlint (zero warnings tolerated)                 |
+| `bun run lint:fix`       | oxlint with autofix                              |
+| `bun run format`         | Format with `bun fmt` (reads `oxfmt.config.ts`)  |
+| `bun run format:check`   | Verify formatting                                |
+| `bun run test`           | Unit tests (Vitest)                              |
+| `bun run test:e2e`       | End-to-end tests (Playwright)                    |
+| `bun run test:e2e:ui`    | Playwright UI mode                               |
+| `bun run screenshots`    | Capture every page for PR review                 |
+| `bun run screenshots:pr` | Upload captures, print a PR screenshots table    |
+| `bun run db:push`        | Push schema to the database                      |
+| `bun run db:migrate`     | Create + apply a migration                       |
+| `bun run db:studio`      | Open Prisma Studio                               |
+| `bun run db:seed`        | Seed the database                                |
+| `bun run db:reset`       | Reset the database (destructive)                 |
 
 ## For coding agents
 
@@ -401,7 +417,7 @@ This template is built to be worked in by coding agents. Start with
 
 - **Commands** — `/new-model` (scaffold a Prisma model end-to-end: schema → migration → admin card
   → e2e), `/new-route` (route in the right group with its guard + e2e), `/ship` (self-verify loop →
-  emoji commit → PR).
+  screenshots for UI changes → emoji commit → PR).
 - **Skill** — `davestack-e2e`: the Playwright house style, fixtures, and WebAuthn virtual
   authenticator recipes.
 

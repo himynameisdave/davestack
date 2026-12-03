@@ -33,8 +33,8 @@ Terse rules transcribed from how this repo actually works. Follow them exactly.
   fall back to Node when Bun genuinely can't do the job (a tool/dependency requires the Node runtime
   specifically, or Bun isn't available in the target environment).
 - Scripts live in `package.json`. The real ones: `dev`, `build`, `preview`, `check`, `lint`,
-  `lint:fix`, `format`, `format:check`, `test`, `test:e2e`, `test:e2e:ui`, `db:push`, `db:migrate`,
-  `db:studio`, `db:seed`, `db:reset`.
+  `lint:fix`, `format`, `format:check`, `test`, `test:e2e`, `test:e2e:ui`, `screenshots`,
+  `screenshots:pr`, `db:push`, `db:migrate`, `db:studio`, `db:seed`, `db:reset`.
 - **Lint/format uses oxlint + oxfmt-style formatting.** `bun run lint` runs type-aware checks and
   treats warnings, including unused disables, as errors. `bun run format` / `format:check` run
   **`bun fmt`** / `bun fmt --check` — Bun's built-in formatter, which reads `oxfmt.config.ts`
@@ -210,8 +210,23 @@ The building blocks every spec composes (see the `davestack-e2e` skill for the f
 - `getLatestEmail(request, to)` / `extractLink(email)` / `clearMailbox(request)` — poll the in-memory
   test mailbox for verification / magic-link tokens (`TEST_MODE` only).
 
+### PR screenshots — visual changes only
+
+- `bun run screenshots` runs the `screenshots` Playwright project (`tests/e2e/screenshots.spec.ts`)
+  through the same Docker wrapper as e2e. It walks the feature map, signs in as the seeded user /
+  admin where the page needs it, and saves each page at desktop and mobile (`Pixel 7`, so it stays
+  on Chromium) in light and dark to the gitignored `screenshots/` folder. `test:e2e` skips it:
+  without a `--project` arg, `scripts/test-e2e.ts` runs only `chromium`.
+- Before opening a PR that changes how a page looks, **read your own screenshots** of the touched
+  pages and fix what's broken before a reviewer sees it.
+- `bun run screenshots:pr <paths…>` uploads those captures to the orphan **`pr-screenshots`**
+  branch and prints the `## Screenshots` table for the PR body. Never commit screenshots to a PR
+  branch: after a squash merge they'd live in `main`, and every template copy would inherit them.
+- New pages get screenshots for free once they're in the feature map.
+
 ### Slash commands
 
 - `/new-model` — scaffold a Prisma model end-to-end (schema → migration → admin card → e2e).
 - `/new-route` — scaffold a route in the right group and add a feature map entry.
-- `/ship` — pre-PR flow: self-verify loop → confirm e2e exists → emoji commit → `gh pr create`.
+- `/ship` — pre-PR flow: self-verify loop → confirm e2e exists → screenshots (visual changes) →
+  emoji commit → `gh pr create`.

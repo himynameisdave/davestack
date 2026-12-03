@@ -404,6 +404,9 @@ This template is built to be worked in by coding agents. Start with
   emoji commit → PR).
 - **Skill** — `davestack-e2e`: the Playwright house style, fixtures, and WebAuthn virtual
   authenticator recipes.
+- **Hooks** — `settings.json` wires guardrails from `scripts/hooks/` into Claude Code for the rules lint
+  can't see: Bun-only shell commands, no hand edits under `src/generated/`, and oxlint on each edited
+  `.ts` / `.svelte` file right after the edit.
 
 ## License
 

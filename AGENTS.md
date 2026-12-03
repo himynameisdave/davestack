@@ -55,6 +55,21 @@ Terse rules transcribed from how this repo actually works. Follow them exactly.
   `oxlint.config.ts`. Explain why each exception exists (rule-pair conflicts,
   Prisma/SvelteKit allowlists, CLI-script console/exit, Playwright-vs-vitest override).
 
+### Claude Code hooks
+
+Some rules are about what the agent _does_, so lint can't see them. For Claude Code, `.claude/settings.json`
+wires small Bun scripts from `scripts/hooks/` into the agent loop. Other agents get only the prose rules in
+this file, so each rule stays written out here.
+
+- `PreToolUse` on `Bash` — `block-non-bun.ts` rejects `npm` / `npx` / `yarn` (Bun only).
+- `PreToolUse` on `Edit|Write` — `block-generated-edits.ts` rejects anything under `src/generated/`.
+- `PostToolUse` on `Edit|Write` — `lint-edited-file.ts` runs oxlint on just the edited `.ts` / `.svelte` file
+  and hands the findings back, so a lint error shows up right after the edit that caused it. It uses the same
+  config as `bun run lint`, which stays the gate.
+- Put a hook's logic in `scripts/hooks/rules.ts` with a test beside it, and keep the entrypoint to stdin and
+  exit codes. A hook that breaks must fail open (exit 1, never 2): a guardrail must not wedge the agent.
+- Hooks are guardrails, not a sandbox. They match the habitual form of a violation, not every way to write it.
+
 ### TypeScript — split toolchain (TS 6 for Svelte tooling, TS 7 / tsgo for checking)
 
 - Root `typescript` is pinned to **^6** for one reason: `svelte-kit sync` imports the TypeScript
@@ -119,7 +134,8 @@ Terse rules transcribed from how this repo actually works. Follow them exactly.
 - Schema: `prisma/schema.prisma`, `prisma-client` generator → **`src/generated/prisma`**
   (gitignored). After clone (or any schema change) run `bun run db:push` (or `db:migrate`) which
   runs `prisma generate` — the client won't exist otherwise, and `check`/`build` will fail.
-- Never edit generated code. Client singleton is `src/lib/server/db.ts` (import `prisma` from there).
+- Never edit generated code (`src/generated/`): change `prisma/schema.prisma` instead. Client singleton is
+  `src/lib/server/db.ts` (import `prisma` from there).
 - Add app models below the `─── App tables ───` marker in the schema.
 
 ### Auth — modular Better Auth

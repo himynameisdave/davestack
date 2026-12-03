@@ -75,6 +75,12 @@ jobs:
   e2e:
     runs-on: ubuntu-latest
     if: ${{ github.event_name == 'pull_request' || !startsWith(github.event.head_commit.message, '🔖 Release') }}
+    # The official image ships Chromium and its system deps, so no per-run `playwright install
+    # --with-deps`. Keep the tag on the lockfile's Playwright version (enforced by a step below).
+    container:
+      image: &playwright-image mcr.microsoft.com/playwright:v1.65.1-noble
+      # Playwright's Docker docs recommend this for Chromium, which can otherwise exhaust /dev/shm.
+      options: --ipc=host
     services:
       postgres:
         image: postgres:17
@@ -82,8 +88,6 @@ jobs:
           POSTGRES_USER: davestack
           POSTGRES_PASSWORD: davestack
           POSTGRES_DB: davestack_test
-        ports:
-          - 5432:5432
         options: >-
           --health-cmd pg_isready
           --health-interval 10s
@@ -93,12 +97,16 @@ jobs:
       # With CI set, scripts/test-e2e.ts uses this fresh service DB instead of starting one in Docker.
       NODE_ENV: test
       TEST_MODE: '1'
-      DATABASE_URL: postgresql://davestack:davestack@localhost:5432/davestack_test?schema=public
-      DIRECT_DATABASE_URL: postgresql://davestack:davestack@localhost:5432/davestack_test?schema=public
+      # A container job reaches its services by service name, not localhost.
+      DATABASE_URL: postgresql://davestack:davestack@postgres:5432/davestack_test?schema=public
+      DIRECT_DATABASE_URL: postgresql://davestack:davestack@postgres:5432/davestack_test?schema=public
       # WebAuthn verifies credentials against the preview server's origin.
       BETTER_AUTH_URL: http://localhost:4173
     steps:
       - uses: actions/checkout@v7
+      # setup-bun extracts Bun's release zip with `unzip`, which the Playwright image lacks.
+      - name: Install unzip
+        run: apt-get update && apt-get install -y --no-install-recommends unzip
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: ${{ env.BUN_VERSION }}
@@ -108,8 +116,17 @@ jobs:
           key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
           restore-keys: bun-${{ runner.os }}-
       - run: bun install --frozen-lockfile
-      - name: Install Playwright Chromium
-        run: bunx playwright install --with-deps chromium
+      # The image's browsers only match the Playwright they were built for. Fail before the build,
+      # with the fix, when a Playwright bump leaves the image tag behind.
+      - name: Check Playwright image matches the lockfile
+        env:
+          PLAYWRIGHT_IMAGE: *playwright-image
+        run: |
+          expected="mcr.microsoft.com/playwright:v$(bun -p "require('playwright-core/package.json').version")-noble"
+          if [ "$PLAYWRIGHT_IMAGE" != "$expected" ]; then
+            echo "::error file=.github/workflows/ci.yml::e2e container is $PLAYWRIGHT_IMAGE but the lockfile needs $expected. Update the image tag."
+            exit 1
+          fi
       - run: bun run test:e2e
       - name: Upload Playwright report
         if: failure()

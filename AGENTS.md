@@ -174,7 +174,9 @@ Playwright against it (build + preview on `:4173`), and removes the container af
 starts on an empty DB, so global setup does a plain `prisma db push`. **Never add
 `--force-reset`** (Prisma blocks it for agents). Always go through `bun run test:e2e` /
 `test:e2e:ui`: running `playwright test` directly fails fast by design. In CI (`CI` set) the wrapper
-skips Docker and uses the job's fresh `postgres` service container.
+skips Docker and uses the job's fresh `postgres` service container. The CI e2e job runs inside
+`mcr.microsoft.com/playwright:v<version>-noble`, tagged to the lockfile's Playwright. A Playwright
+bump must update that tag in `ci.yml` (a CI step fails otherwise).
 
 ### Unit & component tests — Vitest
 

@@ -196,6 +196,8 @@ skips Docker and uses the job's fresh `postgres` service container.
   redirect targets, schemas, form parsing), next to the example tests. Assert a rule that holds for
   every input, not a specific output. Random strings rarely hit the dangerous shapes, so also generate
   from the characters that matter (`<`, `&`, `/`, `\t`, `..`). See `src/lib/safe-next.test.ts`.
+  Schemas exported from `src/lib/schemas/` are picked up by `schemas.test.ts` automatically, which
+  is one more reason not to define them inline in a route.
 
 ### e2e is required
 

@@ -1,4 +1,4 @@
-import { array, assert, constantFrom, oneof, property, string } from 'fast-check';
+import { array, assert, constantFrom, oneof, pre, property, string } from 'fast-check';
 import { describe, it, expect } from 'vitest';
 
 import { safeNext } from './safe-next';
@@ -81,6 +81,23 @@ describe('safeNext properties', () => {
       property(candidate, (next) => {
         const once = safeNext(next, '/home');
         expect(safeNext(once, '/home')).toBe(once);
+      }),
+      runs,
+    );
+  });
+
+  // The (app) guard redirects to `/login?next=<pathname + search>`, and login sends the user back
+  // through safeNext. Normalizing must not lose or alter a real destination on the way.
+  it('returns any app URL the (app) guard sends to /login?next= unchanged', () => {
+    const piece = oneof(string({ unit: 'binary' }), constantFrom('/', '.', '..', '%', '%2f', '?', '#', '&', '=', ' ', '+'));
+    assert(
+      property(array(piece, { maxLength: 6 }), (parts) => {
+        const url = new URL(`${origin}/${parts.join('')}`);
+        // /api/ isn't behind the guard; a `//` path is refused on purpose and falls back to /home.
+        pre(!url.pathname.startsWith('/api/') && !url.pathname.startsWith('//'));
+        const next = url.pathname + url.search;
+        const login = new URL(`/login?next=${encodeURIComponent(next)}`, origin);
+        expect(safeNext(login.searchParams.get('next'), '/home')).toBe(next);
       }),
       runs,
     );

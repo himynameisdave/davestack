@@ -1,14 +1,10 @@
 import { fail, redirect } from '@sveltejs/kit';
-import { z } from 'zod';
 
-import { renamePasskeySchema } from '#lib/schemas/auth.js';
+import { renamePasskeySchema, revokePasskeySchema, updateProfileSchema } from '#lib/schemas/account.js';
 import { prisma } from '#lib/server/db.js';
 import { formError, parseForm } from '#lib/server/form.js';
 
 import type { Actions, PageServerLoad } from './$types';
-
-const profileSchema = z.object({ name: z.string().min(1, 'Name is required').max(100) });
-const revokeSchema = z.object({ id: z.string().min(1, 'Invalid passkey') });
 
 export const load: PageServerLoad = async ({ locals }) => {
   if (!locals.user) {
@@ -30,7 +26,7 @@ export const actions: Actions = {
       redirect(303, '/login');
     }
 
-    const { parsed } = await parseForm(request, profileSchema);
+    const { parsed } = await parseForm(request, updateProfileSchema);
     if (!parsed.success) {
       return fail(400, { action: 'updateProfile', error: formError(parsed.error) });
     }
@@ -67,7 +63,7 @@ export const actions: Actions = {
       redirect(303, '/login');
     }
 
-    const { parsed } = await parseForm(request, revokeSchema);
+    const { parsed } = await parseForm(request, revokePasskeySchema);
     if (!parsed.success) {
       return fail(400, { action: 'revokePasskey', error: formError(parsed.error) });
     }

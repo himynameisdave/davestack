@@ -65,6 +65,26 @@ test('signup → verify email → password login → /home', async ({ page }) =>
   await expect(page.getByRole('heading', { name: 'Home' })).toBeVisible();
 });
 
+test('password login normalizes a same-site return path and preserves its query', async ({ page }) => {
+  const user = await createUser();
+  const next = '/account/../home?from=login';
+  const destination = '/home?from=login';
+
+  await page.goto(`/login?next=${encodeURIComponent(next)}`);
+  await page.getByLabel('Email').fill(user.email);
+  await page.getByLabel('Password').fill(user.password);
+
+  const [response] = await Promise.all([
+    page.waitForResponse((result) => result.request().method() === 'POST' && new URL(result.url()).pathname === '/login'),
+    page.getByRole('button', { name: 'Sign in', exact: true }).click(),
+  ]);
+
+  // The browser can normalize the URL itself, so also check the redirect returned by the action.
+  expect(await response.json()).toMatchObject({ type: 'redirect', status: 303, location: destination });
+  await expect(page).toHaveURL(destination);
+  await expect(page.getByRole('heading', { name: 'Home' })).toBeVisible();
+});
+
 test('password reset shows the same confirmation for registered and unregistered emails', async ({ page }) => {
   const user = await createUser();
 

@@ -20,13 +20,7 @@ export const resetPasswordSchema = z.object({
   password: z.string().min(8, 'Password must be at least 8 characters'),
 });
 
-export const renamePasskeySchema = z.object({
-  id: z.string().min(1),
-  name: z.string().min(1, 'Name is required').max(60),
-});
-
 export type LoginInput = z.infer<typeof loginSchema>;
 export type SignupInput = z.infer<typeof signupSchema>;
 export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
-export type RenamePasskeyInput = z.infer<typeof renamePasskeySchema>;

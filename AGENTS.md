@@ -74,8 +74,9 @@ Terse rules transcribed from how this repo actually works. Follow them exactly.
   catches every thrown error, prints `svelte-check failed`, and **exits 0** — so a missing TS 7
   alias or a broken tsconfig is green while checking nothing (verified on `svelte-check@4.7.6`;
   upstream master still does this). The wrapper greps stderr for that line and exits 1. Drop the
-  wrapper only once upstream exits non-zero from that catch. Trap-test after any svelte-check
-  bump: `mv node_modules/@typescript/native /tmp/x && bun run check; echo $?` must print `1`.
+  wrapper only once upstream exits non-zero from that catch. CI's `typecheck` job runs a
+  broken-checker test after the normal check (hides the alias, expects `bun run check` to fail); to run it
+  locally: `mv node_modules/@typescript/native /tmp/x && bun run check; echo $?` must print `1`.
 - `--tsgo-experimental-api` is marked experimental upstream (may change between minors). Editor
   / LSP tsgo support is not there yet — the VS Code Svelte extension still checks on TS 6. Expected;
   don't "fix" it.
@@ -84,7 +85,7 @@ Terse rules transcribed from how this repo actually works. Follow them exactly.
 - **Flipping root `typescript` to 7**, once kit's `peerDependencies.typescript` accepts it: bump
   root `typescript`, drop the dependabot ignore rule and the `@typescript/native` alias, then
   `rm -rf .svelte-kit && bun run check` — a `Cannot find module './$types'` storm means sync
-  degraded, so repin to 6 rather than "fixing" the imports. Trap-test before believing a green run.
+  degraded, so repin to 6 rather than "fixing" the imports. Run the broken-checker test before believing a green run.
 
 ### SvelteKit 3
 

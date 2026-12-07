@@ -67,6 +67,10 @@ describe(findBannedPackageManager, () => {
     ['bash -c "sh -c \'yarn\'"', 'yarn'],
     ['cat <<EOF\nhi\nEOF\nnpm i', 'npm'],
     ['echo a \nnpm i', 'npm'],
+    ['bun run lint # previously: npm ci && yarn test\nnpm i', 'npm'],
+    ["echo hi # don't\nnpm i", 'npm'],
+    [String.raw`echo a\ #b; npm i`, 'npm'],
+    ['echo a#b; npm i', 'npm'],
   ])('blocks %j', (command, banned) => {
     expect(findBannedPackageManager(command)).toBe(banned);
   });
@@ -89,6 +93,8 @@ describe(findBannedPackageManager, () => {
     'bash script.sh',
     'bash npm',
     'sudo apt-get install -y graphviz',
+    'bun run lint # previously: npm ci && yarn test',
+    '# npm i',
     'git commit -m "$(cat <<\'EOF\'\nnpm is banned, say "bun"\nyarn too\nEOF\n)"',
     '',
   ])('allows %j', (command) => {
@@ -156,6 +162,11 @@ describe(classifyLintRun, () => {
     expect(classifyLintRun(1, 'src/a.svelte:2:3: warning eslint(no-console): Unexpected console statement.')).toMatchObject({
       kind: 'findings',
     });
+  });
+
+  it('reports diagnostics for a path containing spaces', () => {
+    const output = 'src/lib/My Component.svelte:1:1: error eslint(no-debugger): Unexpected debugger';
+    expect(classifyLintRun(1, output)).toStrictEqual({ kind: 'findings', report: output });
   });
 
   it('caps a long report', () => {

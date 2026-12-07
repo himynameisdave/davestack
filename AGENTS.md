@@ -132,8 +132,8 @@ this file, so each rule stays written out here.
 ### Prisma 7
 
 - Schema: `prisma/schema.prisma`, `prisma-client` generator → **`src/generated/prisma`**
-  (gitignored). After clone (or any schema change) run `bun run db:push` (or `db:migrate`) which
-  runs `prisma generate` — the client won't exist otherwise, and `check`/`build` will fail.
+  (gitignored). After any schema change run `bunx prisma generate`: `db:push` / `db:migrate` only
+  change the database. `dev`, `check`, `build` and `db:seed` generate the client themselves.
 - Never edit generated code (`src/generated/`): change `prisma/schema.prisma` instead. Client singleton is
   `src/lib/server/db.ts` (import `prisma` from there).
 - Add app models below the `─── App tables ───` marker in the schema.

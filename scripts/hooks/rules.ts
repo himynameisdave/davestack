@@ -43,9 +43,10 @@ const WRAPPER_ARGUMENT = /^(?:-|[A-Za-z_]\w*=|\d+(?:\.\d+)?[dhms]?$)/u;
 const SHELL_COMMAND_FLAG = /^-[A-Za-z]*c[A-Za-z]*$/u;
 
 // One alternative per lexical shape. Quoted strings are kept whole so an operator or package manager
-// name inside a commit message or `grep` pattern is never mistaken for a command.
+// name inside a commit message or `grep` pattern is never mistaken for a command. A `#` that starts a
+// word comments out the rest of its line, so it must match before `bare` and swallow any quotes there.
 const TOKEN =
-  /(?<single>'[^']*'?)|(?<double>"(?:\\.|[^"\\])*"?)|(?<escaped>\\.)|(?<operator>[;&|()`\n])|(?<space>[^\S\n]+)|(?<bare>[^\s'"\\;&|()`]+)/gsu;
+  /(?<single>'[^']*'?)|(?<double>"(?:\\.|[^"\\])*"?)|(?<escaped>\\.)|(?<operator>[;&|()`\n])|(?<space>[^\S\n]+)|(?<comment>(?<=^|(?<!\\)[\s;&|()`])#[^\n]*)|(?<bare>[^\s'"\\;&|()`]+)/gsu;
 
 // A heredoc body is data (`git commit -m "$(cat <<'EOF' ... EOF)"` is the usual way an agent writes a
 // message), so drop it before tokenizing: a body line starting with `npm`, or a stray quote in it, must
@@ -181,7 +182,7 @@ export type LintRun =
   | { kind: 'broken'; output: string };
 
 // `path:line:col: error|warning ...`, oxlint's default one-line-per-diagnostic format.
-const DIAGNOSTIC_LINE = /^\S+:\d+:\d+: (?:error|warning)\b/mu;
+const DIAGNOSTIC_LINE = /^.+:\d+:\d+: (?:error|warning)\b/mu;
 const NO_FILES_FOUND = 'No files found to lint';
 const MAX_REPORT_LINES = 40;
 

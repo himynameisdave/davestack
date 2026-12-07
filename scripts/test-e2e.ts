@@ -40,7 +40,8 @@ let child: { kill: (signal: NodeJS.Signals) => void } | undefined;
 const playwright = async (env: Readonly<Record<string, string | undefined>>): Promise<number> => {
   const proc = Bun.spawn([PLAYWRIGHT_BIN, 'test', ...playwrightArgs], {
     stdio: ['inherit', 'inherit', 'inherit'],
-    env,
+    // Bun may have loaded empty placeholders from .env.local. Let test and app defaults fill them in.
+    env: Object.fromEntries(Object.entries(env).filter(([, value]) => value !== '')),
   });
   child = proc;
   return proc.exited;

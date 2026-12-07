@@ -42,7 +42,7 @@ for (const viewport of VIEWPORTS) {
       test.use({ ...DEVICES[viewport], colorScheme });
 
       for (const { path, access } of FEATURES) {
-        test(path, async ({ page }) => {
+        test(path, async ({ baseURL, page }) => {
           const account = ACCOUNT[access];
           if (account) {
             await loginAs(page, account);
@@ -50,8 +50,8 @@ for (const viewport of VIEWPORTS) {
 
           const response = await page.goto(path, { waitUntil: 'networkidle' });
           expect(response?.status(), `${path} should render, not error`).toBe(200);
-          expect(new URL(page.url()).pathname, `${path} should not redirect`).toBe(path);
           await page.evaluate(async () => document.fonts.ready);
+          expect(page.url(), `${path} should not redirect`).toBe(new URL(path, baseURL).href);
 
           await page.screenshot({
             path: join(SCREENSHOTS_DIR, screenshotFile(path, viewport, colorScheme)),

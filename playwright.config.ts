@@ -17,7 +17,8 @@ if (!process.env.CI && process.env.E2E_EPHEMERAL_DB !== '1') {
 
 const PORT = 4173;
 const SCREENSHOTS_SPEC = 'screenshots.spec.ts';
-const BASE_URL = process.env.BETTER_AUTH_URL ?? `http://localhost:${PORT}`;
+// Bun can preload .env.local. The runner and auth must use the preview server for this test run.
+const BASE_URL = `http://localhost:${PORT}`;
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -57,12 +58,12 @@ export default defineConfig({
     // The preview server needs the same database and WebAuthn origin as the runner.
     env: {
       ...process.env,
-      NODE_ENV: process.env.NODE_ENV ?? 'test',
+      NODE_ENV: 'test',
       TEST_MODE: process.env.TEST_MODE ?? '1',
       DATABASE_URL: process.env.DATABASE_URL ?? '',
       DIRECT_DATABASE_URL: process.env.DIRECT_DATABASE_URL ?? '',
       BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET ?? '',
-      BETTER_AUTH_URL: process.env.BETTER_AUTH_URL ?? BASE_URL,
+      BETTER_AUTH_URL: BASE_URL,
     },
   },
 });

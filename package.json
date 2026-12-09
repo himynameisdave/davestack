@@ -76,6 +76,10 @@
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
   },
+  "overrides": {
+    "effect": "3.22.1",
+    "mysql2": "3.25.0"
+  },
   "lint-staged": {
     "*.{ts,js,svelte,css,html,json,yaml,yml,md}": "bun fmt",
     "*.{ts,js,svelte}": "oxlint -c oxlint.config.ts --deny-warnings",

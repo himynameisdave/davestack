@@ -35,3 +35,6 @@ vite.config.ts.timestamp-*
 /blob-report/
 /playwright/.cache/
 tests/e2e/.auth/
+
+# PR screenshots (`bun run screenshots`; uploaded to the pr-screenshots branch, never committed here)
+/screenshots/

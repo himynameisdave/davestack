@@ -23,6 +23,8 @@
     "lint:fix": "oxlint -c oxlint.config.ts --fix --deny-warnings --report-unused-disable-directives --type-aware --tsconfig ./tsconfig.json",
     "prepare": "husky",
     "preview": "vite preview",
+    "screenshots": "bun scripts/test-e2e.ts --project=screenshots",
+    "screenshots:pr": "bun scripts/pr-screenshots.ts",
     "setup": "bun scripts/setup.ts",
     "test": "vitest run",
     "test:e2e": "bun scripts/test-e2e.ts",

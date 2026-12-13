@@ -15,7 +15,8 @@ export default mergeConfig(
           test: {
             name: 'server',
             environment: 'node',
-            include: ['src/**/*.{test,spec}.{js,ts}'],
+            // scripts/hooks holds the Claude Code hook rules, which carry real logic.
+            include: ['src/**/*.{test,spec}.{js,ts}', 'scripts/**/*.{test,spec}.ts'],
             exclude: ['src/**/*.svelte.{test,spec}.{js,ts}'],
           },
         },

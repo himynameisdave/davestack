@@ -18,8 +18,10 @@ Model to add: **$ARGUMENTS** (if empty, ask for the model name and its fields fi
 
 ## 2. Migration — regenerate the client
 
-- Run `bun run db:migrate` (this is `prisma migrate dev` — creates + applies a migration and
-  regenerates the client at `src/generated/prisma`). Give the migration a descriptive name.
+- Run `bun run db:migrate` (this is `prisma migrate dev` — creates + applies a migration). Give the
+  migration a descriptive name.
+- Then run `bunx prisma generate` to regenerate the client at `src/generated/prisma`: `db:migrate`
+  does not.
 - The generated client is gitignored but the migration under `prisma/migrations/` **is committed**.
 - Never edit generated code by hand.
 

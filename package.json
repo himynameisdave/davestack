@@ -42,7 +42,7 @@
   },
   "devDependencies": {
     "@himynameisdave/oxfmt-config": "~1.1.0",
-    "@himynameisdave/oxlint-config": "~2.4.0",
+    "@himynameisdave/oxlint-config": "~2.5.0",
     "@internationalized/date": "^3.12.4",
     "@lucide/svelte": "^1.88.0",
     "@playwright/test": "^1.65.2",
@@ -64,7 +64,7 @@
     "lint-staged": "^17.6.3",
     "mode-watcher": "^1.1.0",
     "oxfmt": "^0.81.0",
-    "oxlint": "^1.95.0",
+    "oxlint": "^1.97.0",
     "oxlint-tsgolint": "^7.0.2009",
     "prisma": "^7.10.1",
     "svelte": "^5.60.2",

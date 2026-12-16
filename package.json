@@ -47,7 +47,7 @@
     "@lucide/svelte": "^1.88.0",
     "@playwright/test": "^1.65.2",
     "@sveltejs/adapter-node": "^6.0.7",
-    "@sveltejs/kit": "^3.5.0",
+    "@sveltejs/kit": "^3.5.2",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",

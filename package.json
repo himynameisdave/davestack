@@ -55,7 +55,7 @@
     "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
     "@typescript/native": "npm:typescript@^7.0.2",
-    "bits-ui": "^2.24.1",
+    "bits-ui": "^2.24.2",
     "clsx": "^2.1.1",
     "dotenv": "^18.0.10",
     "fast-check": "^4.11.0",
